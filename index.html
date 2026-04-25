@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Emerald Finance</title>
+    
+    <!-- PWA Basic Meta -->
+    <meta name="theme-color" content="#064e3b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/gem.png">
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #064e3b;
+            --primary-light: #34d399;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #f1f5f9;
+            --radius-lg: 28px;
+            --radius-md: 18px;
+            --shadow: 0 4px 20px -2px rgba(0,0,0,0.05);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Utils */
+        .hidden { display: none !important; }
+        .blur { filter: blur(12px) !important; opacity: 0.1 !important; pointer-events: none !important; }
+        .emerald-gradient { background: linear-gradient(135deg, #064e3b, #059669); }
+        .text-gradient { background: linear-gradient(135deg, #059669, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Layout */
+        #app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--bg);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #main-app {
+            flex: 1;
+            padding-bottom: 110px; /* Space for nav + safe area */
+        }
+
+        /* UI Components */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin: 0 1rem 1rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+
+        .item-icon { display: flex; align-items: center; justify-content: center; z-index: 2; }
+        .item-info { flex: 1; padding: 0 12px; z-index: 2; }
+        .item-val { font-weight: 700; z-index: 2; }
+        button { cursor: pointer; z-index: 5; position: relative; }
+        .list-item { z-index: 1; }
+
+        .card-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+        }
+
+        /* Header Style */
+        .header {
+            padding: 3rem 1.5rem 5rem;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            color: white;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-bg {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #064e3b, #065f46, #059669);
+            z-index: -1;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .user-info h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; text-transform: capitalize; }
+        
+        .header-actions { display: flex; gap: 0.75rem; }
+        .icon-btn {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .icon-btn:active { transform: scale(0.9); }
+
+        .balance-section {
+            text-align: center;
+        }
+
+        .balance-label { font-size: 0.8rem; font-weight: 600; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.1em; }
+        .balance-value { font-size: 3.25rem; font-weight: 800; letter-spacing: -0.04em; margin: 0.5rem 0; }
+
+        .summary-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 2rem;
+        }
+
+        .mini-card {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            text-align: left;
+        }
+
+        .mini-label { font-size: 0.65rem; font-weight: 700; opacity: 0.8; text-transform: uppercase; margin-bottom: 4px; }
+        .mini-value { font-size: 1.125rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* Dashboard Bento Grid */
+        .bento {
+            margin-top: -3.5rem; /* Ajustado para melhor overlap */
+            position: relative;
+            z-index: 20;
+        }
+
+        /* Buttons & Inputs */
+        input, select {
+            width: 100%;
+            padding: 1.125rem 1.5rem;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border);
+            background: var(--bg);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus { border-color: var(--primary); background: var(--card); }
+
+        .btn {
+            width: 100%;
+            padding: 1.125rem;
+            border-radius: var(--radius-md);
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:active { transform: scale(0.97); }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 84px;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: var(--safe-bottom);
+            z-index: 1000;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.02);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            cursor: pointer;
+            flex: 1;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active i { transform: translateY(-2px); color: var(--primary); }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 64px;
+            height: 64px;
+            border-radius: 32px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            box-shadow: 0 10px 30px rgba(5, 150, 105, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 900;
+        }
+
+        /* Transactions List */
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.125rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .list-item:last-child { border: none; }
+
+        .item-icon {
+            width: 48px; height: 48px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            color: var(--text-muted);
+        }
+
+        .item-info { flex: 1; min-width: 0; }
+        .item-name { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-cat { font-size: 0.75rem; color: var(--text-muted); }
+        .item-val { font-weight: 800; font-size: 1rem; text-align: right; }
+
+        /* Progress Bars */
+        .progress-bar { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; margin: 8px 0; }
+        .progress-fill { height: 100%; background: var(--primary); border-radius: 5px; transition: width 0.8s ease; }
+
+        /* Logout FAB */
+        .logout-fab {
+            position: fixed;
+            bottom: 175px;
+            right: 25px;
+            width: 50px;
+            height: 50px;
+            border-radius: 25px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 901;
+            transition: transform 0.2s;
+        }
+        .logout-fab:active { transform: scale(0.9); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .modal-content {
+            background: var(--card);
+            width: 100%;
+            border-top-left-radius: 32px;
+            border-top-right-radius: 32px;
+            padding: 2rem 1.5rem calc(2rem + var(--safe-bottom));
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        /* Scroll Animation Bar (Optional for PWA feel) */
+        .scroll-pill { height: 4px; width: 40px; background: #e2e8f0; border-radius: 2px; margin: 0 auto 1.5rem; }
+        [data-theme="dark"] .scroll-pill { background: #334155; }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <!-- Login Screen -->
+        <div id="login-screen" style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:2rem; gap:2rem;">
+            <div style="text-align:center;">
+                <div style="background:var(--primary); width:84px; height:84px; border-radius:28px; display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem; color:white; box-shadow:0 15px 30px rgba(5,150,105,0.25);">
+                    <i data-lucide="gem" size="44"></i>
+                </div>
+                <h1 style="font-size:2.25rem; font-weight:800; letter-spacing:-0.05em;">Emerald <span class="text-gradient">Finance</span></h1>
+                <p style="color:var(--text-muted); font-size:0.9rem; margin-top:0.5rem; font-weight:500;">Pequenas economias, grandes conquistas.</p>
+            </div>
+            
+            <div style="display:flex; flex-direction:column; gap:1rem;">
+                <input type="text" id="login-user" placeholder="Usuário">
+                <input type="password" id="login-pass" placeholder="Senha">
+                <button class="btn btn-primary" onclick="handleLogin()">Entrar com Segurança</button>
+                <p id="login-error" style="color:var(--danger); font-size:0.75rem; font-weight:700; text-align:center;" class="hidden">Credenciais incorretas.</p>
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <div id="main-app" class="hidden">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-bg"></div>
+                <div class="header-top">
+                    <div class="user-info">
+                        <h2 id="user-greeting">Olá, ✨</h2>
+                    </div>
+                    <div class="header-actions">
+                        <button class="icon-btn" onclick="toggleDarkMode()"><i id="theme-icon" data-lucide="moon" size="20"></i></button>
+                        <button class="icon-btn" onclick="toggleGhostMode()"><i id="ghost-icon" data-lucide="eye" size="20"></i></button>
+                    </div>
+                </div>
+
+                <div class="balance-section">
+                    <p class="balance-label">Saldo em Conta</p>
+                    <h1 class="balance-value ghost-target" id="total-balance">R$ 0,00</h1>
+                    
+                    <div class="summary-mini">
+                        <div class="mini-card">
+                            <p class="mini-label">Minhas Entradas</p>
+                            <p class="mini-value ghost-target" id="total-income" style="color:#a7f3d0;">R$ 0,00</p>
+                        </div>
+                        <div class="mini-card">
+                            <p class="mini-label">Minhas Saídas</p>
+                            <p class="mini-value ghost-target" id="total-expense" style="color:#fecaca;">R$ 0,00</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main>
+                <!-- Dashboard -->
+                <div id="view-dashboard" class="view">
+                    <div class="bento">
+                        <!-- Guia Rápido -->
+                        <div class="card" style="background:var(--card); border:1.5px dashed var(--primary); padding:1.25rem;">
+                            <h3 style="color:var(--primary); font-size:0.75rem; font-weight:800; display:flex; align-items:center; gap:8px; margin-bottom:1rem; text-transform:uppercase;">
+                                <i data-lucide="compass" size="16"></i> Primeiros Passos
+                            </h3>
+                            <div style="font-size:0.875rem; color:var(--text-main); display:flex; flex-direction:column; gap:12px;">
+                                <div style="display:flex; gap:12px; align-items:start;"><i data-lucide="check-circle-2" size="18" style="color:var(--primary); flex-shrink:0;"></i><span>Registre seu salário clicando no <b>botão flutuante</b> (+).</span></div>
+                                <div style="display:flex; gap:12px; align-items:start;"><i data-lucide="check-circle-2" size="18" style="color:var(--primary); flex-shrink:0;"></i><span>Crie sua <b>primeira meta</b> na aba dedicada.</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Dica -->
+                        <div class="card" style="background: linear-gradient(135deg, #064e3b, #059669); color:white; border:none; box-shadow: 0 10px 25px rgba(5,150,105,0.25);">
+                            <h3 class="card-title" style="color:rgba(255,255,255,0.85); border:none;"><i data-lucide="zap" size="16"></i> Dica de Hoje</h3>
+                            <p id="daily-tip" style="font-size:1.05rem; font-weight:600; line-height:1.5; color: white;">Carregando sua dose de sabedoria...</p>
+                        </div>
+
+                        <!-- Charts Section -->
+                        <div class="card">
+                            <h3 class="card-title"><i data-lucide="activity" size="16"></i> Gastos por Categoria</h3>
+                            <div style="height:200px; padding:0.5rem;">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Recent Transactions -->
+                        <div class="card">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+                                <h3 class="card-title" style="margin:0;"><i data-lucide="clock" size="16"></i> Recentes</h3>
+                                <button onclick="showView('history')" style="background:none; border:none; color:var(--primary); font-weight:700; font-size:0.75rem; cursor:pointer;">VER TUDO</button>
+                            </div>
+                            <div id="recent-transactions-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Extrato Full -->
+                <div id="view-history" class="view hidden">
+                    <div class="card" style="margin-top:1rem;">
+                        <h3 class="card-title"><i data-lucide="list-checks" size="16"></i> Extrato Completo</h3>
+                        <div id="full-transactions-list" style="margin-top:0.5rem;"></div>
+                    </div>
+                </div>
+
+                <!-- Goals View -->
+                <div id="view-goals" class="view hidden">
+                    <!-- Emergency Calculator -->
+                    <div class="card" style="margin-top:1rem;">
+                        <h3 class="card-title"><i data-lucide="shield" size="16"></i> Reserva de Emergência</h3>
+                        <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:1.25rem;">Planeje um fundo para 6 meses de segurança.</p>
+                        <div style="display:flex; gap:10px;">
+                            <input type="number" id="calc-expense" placeholder="Seu gasto mensal (R$)">
+                            <button class="btn btn-primary" style="width:100px;" onclick="calculateReserve()">Calcular</button>
+                        </div>
+                        <div id="reserve-result" class="hidden" style="margin-top:1.5rem; padding:1.25rem; background:var(--bg); border-radius:20px; border:1px solid var(--border);">
+                            <p style="font-size:0.7rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Seu Alvo de Segurança</p>
+                            <h4 id="reserve-value" style="font-size:1.75rem; font-weight:800; color:var(--primary);">R$ 0,00</h4>
+                            <p style="font-size:0.75rem; margin-top:0.5rem; color:var(--text-muted);">Isso garante sua tranquilidade por 6 meses.</p>
+                        </div>
+                    </div>
+
+                    <!-- Goals List -->
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+                            <h3 class="card-title" style="margin:0;"><i data-lucide="target" size="16"></i> Suas Metas</h3>
+                            <button onclick="openModal('goal')" style="border:none; background:var(--bg); color:var(--primary); padding:6px 12px; border-radius:10px; font-weight:700; font-size:0.7rem; cursor:pointer;">+ NOVA META</button>
+                        </div>
+                        <div id="goals-list"></div>
+                    </div>
+                </div>
+
+                <!-- Settings View -->
+                <div id="view-settings" class="view hidden">
+                    <div class="card" style="margin-top:1rem;">
+                        <h3 class="card-title">Configurações e Dados</h3>
+                        <div class="list-item" onclick="exportData()" style="cursor:pointer;">
+                            <div class="item-icon" style="color:var(--primary);"><i data-lucide="download"></i></div>
+                            <div class="item-info"><div class="item-name">Exportar Backup</div></div>
+                            <i data-lucide="chevron-right" size="18" style="color:#cbd5e1;"></i>
+                        </div>
+                        <div class="list-item" onclick="importData()" style="cursor:pointer;">
+                            <div class="item-icon" style="color:var(--primary);"><i data-lucide="upload"></i></div>
+                            <div class="item-info"><div class="item-name">Importar Backup</div></div>
+                            <i data-lucide="chevron-right" size="18" style="color:#cbd5e1;"></i>
+                        </div>
+                        <div class="list-item" onclick="clearData()" style="cursor:pointer;">
+                            <div class="item-icon" style="color:var(--danger);"><i data-lucide="trash-2"></i></div>
+                            <div class="item-info"><div class="item-name">Zerar Aplicativo</div></div>
+                            <i data-lucide="chevron-right" size="18" style="color:#cbd5e1;"></i>
+                        </div>
+                        <div class="list-item" onclick="handleLogout()" style="cursor:pointer;">
+                            <div class="item-icon" style="color:var(--danger);"><i data-lucide="log-out"></i></div>
+                            <div class="item-info"><div class="item-name">Sair / Trocar Conta</div></div>
+                            <i data-lucide="chevron-right" size="18" style="color:#cbd5e1;"></i>
+                        </div>
+                    </div>
+                    
+                    <p style="text-align:center; font-size:0.7rem; color:var(--text-muted); font-weight:600; text-transform:uppercase;">v1.2 Emerald Finance PWA</p>
+                </div>
+            </main>
+        </div>
+
+        <!-- Navigation Bar -->
+        <nav class="nav-bar hidden" id="main-nav">
+            <div class="nav-item active" onclick="showView('dashboard')"><i data-lucide="layout-grid"></i><span>Início</span></div>
+            <div class="nav-item" onclick="showView('history')"><i data-lucide="list-checks"></i><span>Extrato</span></div>
+            <div class="nav-item" onclick="showView('goals')"><i data-lucide="target"></i><span>Metas</span></div>
+            <div class="nav-item" onclick="showView('settings')"><i data-lucide="settings"></i><span>Ajustes</span></div>
+        </nav>
+
+        <!-- Fixed Action Button -->
+        <button id="logout-fab" class="logout-fab hidden" onclick="handleLogout()"><i data-lucide="log-out" size="20"></i></button>
+        <button id="main-fab" class="fab hidden" onclick="openModal('transaction')"><i data-lucide="plus" size="32"></i></button>
+
+        <!-- Modals -->
+        <div id="modal-container" class="modal-overlay hidden">
+            <div class="modal-content">
+                <div class="scroll-pill"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+                    <h2 id="modal-title" style="font-size:1.5rem; font-weight:800; letter-spacing:-0.03em;">Nova Transação</h2>
+                    <button onclick="closeModal()" style="background:var(--bg); border:none; color:var(--text-muted); padding:8px; border-radius:12px; cursor:pointer;"><i data-lucide="x" size="20"></i></button>
+                </div>
+                
+                <div id="transaction-form" class="hidden">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:1.25rem;">
+                        <button id="type-income" onclick="setTxType('income')" class="btn" style="background:var(--border); color:var(--text-muted); border-radius:18px;">Receita</button>
+                        <button id="type-expense" onclick="setTxType('expense')" class="btn" style="background:var(--border); color:var(--text-muted); border-radius:18px;">Gasto</button>
+                    </div>
+                    <input type="text" id="tx-desc" placeholder="O que foi? (ex: Mercado)" style="margin-bottom:1rem;">
+                    <input type="number" id="tx-val" placeholder="Qual valor? (R$)" style="margin-bottom:1rem;">
+                    <select id="tx-cat" style="margin-bottom:1.5rem;">
+                        <option value="Essenciais" selected>Essenciais (Contas)</option>
+                        <option value="Lazer">Lazer (Diversão)</option>
+                        <option value="Educação">Educação</option>
+                        <option value="Saúde">Saúde</option>
+                        <option value="Investimento">Investimento / Reserva</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="saveTransaction()" style="border-radius:20px;">Confirmar Lançamento</button>
+                </div>
+
+                <div id="goal-form" class="hidden">
+                    <input type="text" id="goal-name" placeholder="Nome da sua meta (ex: iPhone)" style="margin-bottom:1rem;">
+                    <input type="number" id="goal-target" placeholder="Valor que precisa (R$)" style="margin-bottom:1.5rem;">
+                    <button class="btn btn-primary" onclick="saveGoal()" style="border-radius:20px;">Salvar Objetivo</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            user: localStorage.getItem('emerald_user') || null,
+            transactions: JSON.parse(localStorage.getItem('emerald_transactions')) || [],
+            goals: JSON.parse(localStorage.getItem('emerald_goals')) || [],
+            ghostMode: localStorage.getItem('emerald_ghost') === 'true',
+            darkMode: localStorage.getItem('emerald_theme') === 'dark',
+            txType: 'expense',
+            chartInstance: null
+        };
+
+        const tips = [
+            "Pague-se primeiro: invista antes de começar a gastar o mês.",
+            "O fundo de emergência é a base de toda liberdade financeira.",
+            "Evite o rotativo do cartão; juros compostos negativos destroem patrimônio.",
+            "Diversificar não é luxo, é estratégia de sobrevivência.",
+            "Não gaste o que ainda não ganhou com o que não precisa.",
+            "A inflação é o ladrão invisível do seu dinheiro debaixo do colchão."
+        ];
+
+        // --- Init ---
+        window.addEventListener('load', () => {
+            // Removido o login automático para sempre mostrar a tela de login ao carregar
+            updateTheme();
+            applyGhostMode();
+            lucide.createIcons();
+        });
+
+        function handleLogin() {
+            const userInput = document.getElementById('login-user').value.trim();
+            const passInput = document.getElementById('login-pass').value;
+            const errorEl = document.getElementById('login-error');
+
+            if (!userInput) {
+                alert("Por favor, digite como deseja ser chamado.");
+                return;
+            }
+
+            // Validação de segurança solicitada
+            if (passInput === '@@@@@' && (userInput.toLowerCase() === 'joaopaulo' || userInput.length > 0)) {
+                // Formatar nome: capitalizar primeira letra de cada palavra
+                const formattedName = userInput.split(/\s+/).map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');
+                proceedToApp(formattedName);
+                localStorage.setItem('emerald_logged_in', 'true');
+            } else {
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function proceedToApp(name) {
+            state.user = name;
+            localStorage.setItem('emerald_user', name);
+            
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('main-nav').classList.remove('hidden');
+            document.getElementById('main-fab').classList.remove('hidden');
+            document.getElementById('logout-fab').classList.remove('hidden');
+            
+            document.getElementById('user-greeting').innerHTML = `Olá, <b>${name}</b> ✨`;
+            document.getElementById('daily-tip').textContent = tips[Math.floor(Math.random() * tips.length)];
+            
+            updateUI();
+        }
+
+        function handleLogout() {
+            if(confirm("Deseja realmente sair da conta?")) {
+                localStorage.removeItem('emerald_user');
+                localStorage.removeItem('emerald_logged_in');
+                location.reload();
+            }
+        }
+
+        // --- Core UI Updates ---
+        function updateUI() {
+            updateBalance();
+            renderTransactions();
+            renderGoals();
+            renderChart();
+            
+            // Sync UI state
+            lucide.createIcons();
+            applyGhostMode();
+            
+            // Check if there are icons to render in the views
+            const themeIcon = document.getElementById('theme-icon');
+            if (themeIcon) {
+                themeIcon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+            }
+            const ghostIcon = document.getElementById('ghost-icon');
+            if (ghostIcon) {
+                ghostIcon.setAttribute('data-lucide', state.ghostMode ? 'eye-off' : 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function updateBalance() {
+            let inc = 0, exp = 0;
+            state.transactions.forEach(t => t.type === 'income' ? inc += t.val : exp += t.val);
+            
+            document.getElementById('total-balance').textContent = formatBRL(inc - exp);
+            document.getElementById('total-income').textContent = formatBRL(inc);
+            document.getElementById('total-expense').textContent = formatBRL(exp);
+            applyGhostMode();
+        }
+
+        function formatBRL(val) {
+            return val.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' });
+        }
+
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            // Find nav item by clicking context or manually
+            const items = document.querySelectorAll('.nav-item');
+            if (viewId === 'dashboard') items[0].classList.add('active');
+            if (viewId === 'history') items[1].classList.add('active');
+            if (viewId === 'goals') items[2].classList.add('active');
+            if (viewId === 'settings') items[3].classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Modal Logic ---
+        function openModal(type) {
+            document.getElementById('modal-container').classList.remove('hidden');
+            document.getElementById('transaction-form').classList.add('hidden');
+            document.getElementById('goal-form').classList.add('hidden');
+            
+            if (type === 'transaction') {
+                document.getElementById('modal-title').textContent = "Novo Lançamento";
+                document.getElementById('transaction-form').classList.remove('hidden');
+                setTxType('expense');
+            } else {
+                document.getElementById('modal-title').textContent = "Novo Alvo";
+                document.getElementById('goal-form').classList.remove('hidden');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').classList.add('hidden');
+        }
+
+        function setTxType(type) {
+            state.txType = type;
+            const bInc = document.getElementById('type-income');
+            const bExp = document.getElementById('type-expense');
+            
+            if (type === 'income') {
+                bInc.style.background = 'var(--primary)'; bInc.style.color = 'white';
+                bExp.style.background = 'var(--bg)'; bExp.style.color = 'var(--text-muted)';
+            } else {
+                bExp.style.background = 'var(--danger)'; bExp.style.color = 'white';
+                bInc.style.background = 'var(--bg)'; bInc.style.color = 'var(--text-muted)';
+            }
+        }
+
+        // --- Transaction Logic ---
+        function saveTransaction() {
+            const desc = document.getElementById('tx-desc').value;
+            const val = parseFloat(document.getElementById('tx-val').value);
+            const cat = document.getElementById('tx-cat').value;
+            
+            if (!desc || !val) { alert("Preencha os dados corretamente."); return; }
+            
+            state.transactions.unshift({ id: Date.now(), desc, val, cat, type: state.txType, date: new Date() });
+            localStorage.setItem('emerald_transactions', JSON.stringify(state.transactions));
+            
+            // UI Update
+            closeModal();
+            updateUI();
+            
+            // Clean
+            document.getElementById('tx-desc').value = '';
+            document.getElementById('tx-val').value = '';
+        }
+
+        function renderTransactions() {
+            const recent = document.getElementById('recent-transactions-list');
+            const full = document.getElementById('full-transactions-list');
+            
+            const txHtml = (t) => `
+                <div class="list-item">
+                    <div class="item-icon" style="background:${t.type==='income'?'#ecfdf5':'#fef2f2'}; color:${t.type==='income'?'var(--primary)':'var(--danger)'}">
+                        <i data-lucide="${t.type==='income'?'trending-up':'trending-down'}" size="20"></i>
+                    </div>
+                    <div class="item-info" style="cursor:pointer;" onclick="deleteTransaction(${t.id})">
+                        <div class="item-name">${t.desc}</div>
+                        <div class="item-cat">${t.cat}</div>
+                    </div>
+                    <div class="item-val ghost-target" style="color:${t.type==='income'?'var(--primary)':'var(--danger)'}">
+                        ${t.type==='income'?'+':'-'} ${formatBRL(t.val)}
+                    </div>
+                    <button onclick="deleteTransaction(${t.id})" style="background:none; border:none; color:var(--danger); opacity:0.3; padding:10px; cursor:pointer;">
+                        <i data-lucide="trash-2" size="16"></i>
+                    </button>
+                </div>
+            `;
+
+            recent.innerHTML = state.transactions.slice(0, 5).map(t => txHtml(t)).join('') || `<p style="text-align:center; color:var(--text-muted); padding:1rem;">Nenhuma transação.</p>`;
+            full.innerHTML = state.transactions.map(t => txHtml(t)).join('') || `<p style="text-align:center; color:var(--text-muted); padding:3rem;">Nenhum registro ainda.</p>`;
+        }
+
+        function deleteTransaction(id) {
+            if (confirm("Deseja realmente excluir este dado?")) {
+                state.transactions = state.transactions.filter(t => t.id !== id);
+                localStorage.setItem('emerald_transactions', JSON.stringify(state.transactions));
+                updateUI();
+            }
+        }
+
+        function clearData() {
+            if (confirm("ATENÇÃO: Isso apagará TODOS os seus dados permanentemente (Lançamentos e Metas). Continuar?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // --- Goals Logic ---
+        function saveGoal() {
+            const name = document.getElementById('goal-name').value;
+            const target = parseFloat(document.getElementById('goal-target').value);
+            if (!name || !target) return;
+            
+            state.goals.push({ name, target, current: 0 });
+            localStorage.setItem('emerald_goals', JSON.stringify(state.goals));
+            closeModal();
+            updateUI();
+            
+            document.getElementById('goal-name').value = '';
+            document.getElementById('goal-target').value = '';
+        }
+
+        function renderGoals() {
+            const container = document.getElementById('goals-list');
+            if (!container) return;
+
+            container.innerHTML = state.goals.map((g, i) => {
+                const perc = Math.min(100, (g.current / g.target) * 100);
+                return `
+                    <div class="card" style="margin: 0 0 1rem 0; padding: 1.5rem; border: 1px solid var(--border);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <span style="font-weight:800; font-size:1.1rem; color:var(--text-main);">${g.name}</span>
+                            <button onclick="event.stopPropagation(); deleteGoal(${i})" style="background:rgba(239,68,68,0.1); border:none; color:var(--danger); width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; z-index:10;"><i data-lucide="trash-2" size="18"></i></button>
+                        </div>
+                        <div class="progress-bar" style="height:12px; background:var(--border);"><div class="progress-fill" style="width:${perc}%"></div></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
+                            <div style="display:flex; flex-direction:column;">
+                                <span style="font-size:0.7rem; color:var(--text-muted); font-weight:800; text-transform:uppercase; letter-spacing:0.02em;">Economizado</span>
+                                <span class="ghost-target" style="font-size:1rem; font-weight:800; color:var(--primary);">${formatBRL(g.current)} <span style="color:var(--text-muted); font-size:0.8rem; font-weight:600;">/ ${formatBRL(g.target)}</span></span>
+                            </div>
+                            <button onclick="event.stopPropagation(); addGoalProgress(${i})" class="btn" style="width:auto; padding:10px 20px; border-radius:14px; background:var(--primary); color:white; font-size:0.8rem; font-weight:700; box-shadow: 0 4px 10px rgba(5,150,105,0.2); position:relative; z-index:10;">+ GUARDAR</button>
+                        </div>
+                    </div>
+                `;
+            }).join('') || `<p style="text-align:center; color:var(--text-muted); padding:3rem;">Para onde vai seu dinheiro?<br><span style="font-size:0.8rem; opacity:0.7;">Crie sua primeira meta!</span></p>`;
+        }
+
+        function addGoalProgress(i) {
+            const amount = parseFloat(prompt("Quanto deseja guardar para esta meta?", "100"));
+            if (isNaN(amount) || amount <= 0) return;
+            state.goals[i].current += amount;
+            localStorage.setItem('emerald_goals', JSON.stringify(state.goals));
+            updateUI();
+        }
+
+        function deleteGoal(i) {
+            if (confirm("Excluir esta meta permanentemente?")) {
+                state.goals.splice(i, 1);
+                localStorage.setItem('emerald_goals', JSON.stringify(state.goals));
+                updateUI();
+            }
+        }
+
+        function calculateReserve() {
+            const exp = parseFloat(document.getElementById('calc-expense').value);
+            if (!exp) return;
+            const res = document.getElementById('reserve-result');
+            res.classList.remove('hidden');
+            document.getElementById('reserve-value').textContent = formatBRL(exp * 6);
+        }
+
+        // --- Theme & Extras ---
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            localStorage.setItem('emerald_theme', state.darkMode ? 'dark' : 'light');
+            updateTheme();
+        }
+
+        function updateTheme() {
+            document.documentElement.setAttribute('data-theme', state.darkMode ? 'dark' : 'light');
+            const icon = document.getElementById('theme-icon');
+            icon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        function toggleGhostMode() {
+            state.ghostMode = !state.ghostMode;
+            localStorage.setItem('emerald_ghost', state.ghostMode);
+            applyGhostMode();
+            const icon = document.getElementById('ghost-icon');
+            icon.setAttribute('data-lucide', state.ghostMode ? 'eye-off' : 'eye');
+            lucide.createIcons();
+        }
+
+        function applyGhostMode() {
+            document.querySelectorAll('.ghost-target').forEach(el => {
+                if (state.ghostMode) el.classList.add('blur');
+                else el.classList.remove('blur');
+            });
+        }
+
+        function clearData() {
+            if(confirm("CUIDADO: Isso apagará TODOS os seus dados e metas salvos no navegador. Tem certeza?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function exportData() {
+            const data = { transactions: state.transactions, goals: state.goals };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `emerald_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = e => {
+                const file = e.target.files[0];
+                const r = new FileReader();
+                r.onload = ev => {
+                    try {
+                        const d = JSON.parse(ev.target.result);
+                        if (d.transactions) state.transactions = d.transactions;
+                        if (d.goals) state.goals = d.goals;
+                        localStorage.setItem('emerald_transactions', JSON.stringify(state.transactions));
+                        localStorage.setItem('emerald_goals', JSON.stringify(state.goals));
+                        alert("Backup restaurado com sucesso!");
+                        updateUI();
+                    } catch(err) { alert("Arquivo inválido."); }
+                };
+                r.readAsText(file);
+            };
+            input.click();
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            const expenses = state.transactions.filter(t => t.type === 'expense');
+            const cats = {};
+            expenses.forEach(t => cats[t.cat] = (cats[t.cat] || 0) + t.val);
+            
+            const labels = Object.keys(cats);
+            const data = Object.values(cats);
+
+            if (state.chartInstance) state.chartInstance.destroy();
+            if (labels.length === 0) return;
+
+            state.chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{
+                        data,
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#a855f7'],
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20, font: { family: 'Inter', weight: 'bold' } } }
+                    },
+                    cutout: '70%',
+                    animation: { animateScale: true }
+                }
+            });
+        }
+
+        // --- PWA Support ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const sw = `
+                    const C = 'emerald-v1-cache';
+                    self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['/']))));
+                    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+                `;
+                const b = new Blob([sw], { type: 'text/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(b)).catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
