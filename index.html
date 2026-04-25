@@ -493,6 +493,11 @@
                 <div id="view-settings" class="view hidden">
                     <div class="card" style="margin-top:1rem;">
                         <h3 class="card-title">Configurações e Dados</h3>
+                        <div class="list-item" onclick="loadDemoData()" style="cursor:pointer;">
+                            <div class="item-icon" style="color:#f59e0b;"><i data-lucide="sparkles"></i></div>
+                            <div class="item-info"><div class="item-name">Carregar Demonstração</div></div>
+                            <i data-lucide="chevron-right" size="18" style="color:#cbd5e1;"></i>
+                        </div>
                         <div class="list-item" onclick="exportData()" style="cursor:pointer;">
                             <div class="item-icon" style="color:var(--primary);"><i data-lucide="download"></i></div>
                             <div class="item-info"><div class="item-name">Exportar Backup</div></div>
@@ -867,6 +872,37 @@
         }
 
         // --- Theme & Extras ---
+        function loadDemoData() {
+            if (!confirm("Isso substituirá seus dados atuais pelos dados de exemplo. Continuar?")) return;
+
+            const demoTransactions = [
+                { id: 1, desc: 'Salário Mensal', val: 5500, cat: 'Salário', type: 'income', date: new Date() },
+                { id: 2, desc: 'Projeto Freelance', val: 1200, cat: 'Freelancer', type: 'income', date: new Date() },
+                { id: 3, desc: 'Aluguel Apartamento', val: 1800, cat: 'Essenciais', type: 'expense', date: new Date() },
+                { id: 4, desc: 'Mercado Mensal', val: 850.50, cat: 'Supermercado', type: 'expense', date: new Date() },
+                { id: 5, desc: 'Conta de Luz', val: 185.20, cat: 'Essenciais', type: 'expense', date: new Date() },
+                { id: 6, desc: 'Netflix & Spotify', val: 75.90, cat: 'Assinaturas', type: 'expense', date: new Date() },
+                { id: 7, desc: 'Jantar de Sábado', val: 120.00, cat: 'Lazer', type: 'expense', date: new Date() },
+                { id: 8, desc: 'Academia', val: 99.90, cat: 'Saúde', type: 'expense', date: new Date() },
+                { id: 9, desc: 'Curso de Inglês', val: 250.00, cat: 'Educação', type: 'expense', date: new Date() }
+            ];
+
+            const demoGoals = [
+                { name: 'Reserva de Emergência', target: 15000, current: 4500 },
+                { name: 'iPhone 15 Pro', target: 8500, current: 1200 },
+                { name: 'Viagem Europa', target: 12000, current: 0 }
+            ];
+
+            state.transactions = demoTransactions;
+            state.goals = demoGoals;
+
+            localStorage.setItem('emerald_transactions', JSON.stringify(state.transactions));
+            localStorage.setItem('emerald_goals', JSON.stringify(state.goals));
+
+            updateUI();
+            alert("Dados de exemplo carregados com sucesso! ✨");
+        }
+
         function toggleDarkMode() {
             state.darkMode = !state.darkMode;
             localStorage.setItem('emerald_theme', state.darkMode ? 'dark' : 'light');
@@ -894,13 +930,6 @@
                 if (state.ghostMode) el.classList.add('blur');
                 else el.classList.remove('blur');
             });
-        }
-
-        function clearData() {
-            if(confirm("CUIDADO: Isso apagará TODOS os seus dados e metas salvos no navegador. Tem certeza?")) {
-                localStorage.clear();
-                location.reload();
-            }
         }
 
         function exportData() {
