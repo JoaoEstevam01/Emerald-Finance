@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#064e3b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/gem.png">
+    <link rel="apple-touch-icon" href="https://img.icons8.com/color/512/emerald.png">
     <link rel="manifest" href="/manifest.json">
     
     <!-- Fonts & Icons -->
@@ -32,6 +32,7 @@
             --radius-lg: 28px;
             --radius-md: 18px;
             --shadow: 0 4px 20px -2px rgba(0,0,0,0.05);
+            --safe-top: env(safe-area-inset-top);
             --safe-bottom: env(safe-area-inset-bottom);
         }
 
@@ -117,7 +118,7 @@
 
         /* Header Style */
         .header {
-            padding: 3rem 1.5rem 5rem;
+            padding: calc(1.5rem + var(--safe-top)) 1.5rem 5rem;
             border-bottom-left-radius: 40px;
             border-bottom-right-radius: 40px;
             color: white;
@@ -164,26 +165,27 @@
         }
 
         .balance-label { font-size: 0.8rem; font-weight: 600; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.1em; }
-        .balance-value { font-size: 3.25rem; font-weight: 800; letter-spacing: -0.04em; margin: 0.5rem 0; }
+        .balance-value { font-size: clamp(2rem, 10vw, 3.25rem); font-weight: 800; letter-spacing: -0.04em; margin: 0.5rem 0; white-space: nowrap; }
 
         .summary-mini {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            gap: 12px;
             margin-top: 2rem;
         }
 
         .mini-card {
             background: rgba(255,255,255,0.1);
-            padding: 1rem;
-            border-radius: 24px;
+            padding: 0.875rem;
+            border-radius: 20px;
             border: 1px solid rgba(255,255,255,0.1);
             backdrop-filter: blur(10px);
             text-align: left;
+            min-width: 0;
         }
 
-        .mini-label { font-size: 0.65rem; font-weight: 700; opacity: 0.8; text-transform: uppercase; margin-bottom: 4px; }
-        .mini-value { font-size: 1.125rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mini-label { font-size: 0.6rem; font-weight: 700; opacity: 0.8; text-transform: uppercase; margin-bottom: 2px; }
+        .mini-value { font-size: clamp(0.75rem, 4vw, 1rem); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         /* Dashboard Bento Grid */
         .bento {
@@ -300,10 +302,10 @@
             color: var(--text-muted);
         }
 
-        .item-info { flex: 1; min-width: 0; }
-        .item-name { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .item-cat { font-size: 0.75rem; color: var(--text-muted); }
-        .item-val { font-weight: 800; font-size: 1rem; text-align: right; }
+        .item-info { flex: 1; min-width: 0; padding-right: 8px; }
+        .item-name { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-cat { font-size: 0.7rem; color: var(--text-muted); text-transform: capitalize; }
+        .item-val { font-weight: 800; font-size: 0.95rem; text-align: right; white-space: nowrap; flex-shrink: 0; }
 
         /* Progress Bars */
         .progress-bar { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; margin: 8px 0; }
@@ -547,12 +549,24 @@
                     <input type="text" id="tx-desc" placeholder="O que foi? (ex: Mercado)" style="margin-bottom:1rem;">
                     <input type="number" id="tx-val" placeholder="Qual valor? (R$)" style="margin-bottom:1rem;">
                     <select id="tx-cat" style="margin-bottom:1.5rem;">
-                        <option value="Essenciais" selected>Essenciais (Contas)</option>
-                        <option value="Lazer">Lazer (Diversão)</option>
-                        <option value="Educação">Educação</option>
-                        <option value="Saúde">Saúde</option>
-                        <option value="Investimento">Investimento / Reserva</option>
-                        <option value="Outros">Outros</option>
+                        <optgroup label="Despesas">
+                            <option value="Essenciais" selected>Moradia / Contas</option>
+                            <option value="Alimentação">Alimentação / Restaurantes</option>
+                            <option value="Supermercado">Supermercado</option>
+                            <option value="Transporte">Transporte / Carro</option>
+                            <option value="Assinaturas">Assinaturas / Streaming</option>
+                            <option value="Lazer">Lazer / Diversão</option>
+                            <option value="Saúde">Saúde</option>
+                            <option value="Educação">Educação</option>
+                            <option value="Dívidas">Empréstimos / Dívidas</option>
+                            <option value="Outros">Outros Gastos</option>
+                        </optgroup>
+                        <optgroup label="Receitas">
+                            <option value="Salário">Salário</option>
+                            <option value="Freelancer">Freelance / ProLabore</option>
+                            <option value="Presente">Presente / Reembolso</option>
+                            <option value="Investimentos">Rendimentos</option>
+                        </optgroup>
                     </select>
                     <button class="btn btn-primary" onclick="saveTransaction()" style="border-radius:20px;">Confirmar Lançamento</button>
                 </div>
